@@ -247,6 +247,27 @@ Feature: CAMARA Verified Caller API, vwip - Operation: createPreAnnouncement
     And the response property "$.code" is "INVALID_ARGUMENT"
     And the response property "$.message" contains a user friendly text
 
+  @verified_caller_createPreAnnouncement_400.8_brand_not_found
+  Scenario Outline: The API provider cannot find the brand using callingParticipant and either callingParticipantAlternate or registrationId
+    Given the API provider cannot find brand information using phoneNumber1 as callingParticipant and <lookupValue> as <lookupProperty>
+    And request property "$.callingParticipant" is set to phoneNumber1
+    And request property "$.<lookupProperty>" is set to <lookupValue>
+    And request property "$.calledParticipant" is set to phoneNumber3
+    And request property "$.strategy" is present and set to literal string value "BRAND_DISPLAY"
+    And one of the scopes associated with the access token is verified-caller:create
+    When the HTTPS "POST" request is sent
+    Then the response status code is 400
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response header "Content-Type" is "application/json"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "NOT_FOUND"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | lookupProperty              | lookupValue     |
+      | callingParticipantAlternate | phoneNumber2    |
+      | registrationId              | registrationId1 |
+
   # Generic 401 errors
 
   @verified_caller_createPreAnnouncement_401.1_no_authorization_header
