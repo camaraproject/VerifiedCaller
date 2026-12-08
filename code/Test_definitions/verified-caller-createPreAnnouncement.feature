@@ -249,7 +249,7 @@ Feature: CAMARA Verified Caller API, vwip - Operation: createPreAnnouncement
 
   @verified_caller_createPreAnnouncement_400.8_brand_not_found
   Scenario Outline: The API provider cannot find the brand using callingParticipant and either callingParticipantAlternate or registrationId
-    Given the API provider cannot find brand information using phoneNumber1 as callingParticipant and <lookupValue> as <lookupProperty>
+    Given the API provider cannot find brand information previously registered using phoneNumber1 as callingParticipant and <lookupValue> as <lookupProperty>
     And request property "$.callingParticipant" is set to phoneNumber1
     And request property "$.<lookupProperty>" is set to <lookupValue>
     And request property "$.calledParticipant" is set to phoneNumber3
