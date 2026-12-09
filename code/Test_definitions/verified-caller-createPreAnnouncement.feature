@@ -137,6 +137,22 @@ Feature: CAMARA Verified Caller API, vwip - Operation: createPreAnnouncement
     And response property "$.preAnnouncementId" is set to a UUID created by the service provider
     And response property "$.expiresAt" is present and indicates for how long the service provider authorizes brand name delivery if phoneNumber1 places a call to phoneNumber2, corresponding to a different timeToLive value from the one in user's request.
 
+  @verified_caller_createPreAnnouncement_201.8_success_scenario_with_brand_display_strategy_and_callingParticipantAlternate
+  Scenario: Create a pre-announcement using brand_display strategy for a brand previously registered when registrationId not provided
+    Given the registration is present in service provider's system and can be verified against the API consumer but registration id is not provided by the API consumer
+    And request property "$.callingParticipant" is set to phoneNumber1
+    And request property "$.callingParticipantAlternate" is set to phoneNumber2
+    And request property "$.calledParticipant" is set to phoneNumber3
+    And request property "$.strategy" is present and set to literal string value "BRAND_DISPLAY"
+    And one of the scopes associated with the access token is verified-caller:create
+    When the HTTPS "POST" request is sent
+    Then the response status code is 201
+    And the response body complies with the schema at "#/components/schemas/AnnouncementInfo"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response header "Content-Type" is "application/json"
+    And response property "$.preAnnouncementId" is set to a UUID created by the service provider
+    And response property "$.expiresAt" is present and indicates for how long the service provider authorizes brand name delivery if phoneNumber2 places a call to phoneNumber3.
+
   # Generic 400 errors
 
   @verified_caller_createPreAnnouncement_400.1_schema_not_compliant
@@ -278,3 +294,24 @@ Feature: CAMARA Verified Caller API, vwip - Operation: createPreAnnouncement
     And the response property "$.status" is 403
     And the response property "$.code" is "PERMISSION_DENIED"
     And the response property "$.message" contains a user friendly text
+
+  @verified_caller_createPreAnnouncement_404.1_registration_not_found
+  Scenario Outline: the API consumer cannot be associated in the service provider with a registration
+    Given the API provider cannot find brand information previously registered using phoneNumber1 as callingParticipant and <lookupValue> as <lookupProperty>
+    And request property "$.callingParticipant" is set to phoneNumber1
+    And request property "$.<lookupProperty>" is set to <lookupValue>
+    And request property "$.calledParticipant" is set to phoneNumber3
+    And request property "$.strategy" is present and set to literal string value "BRAND_DISPLAY"
+    And one of the scopes associated with the access token is verified-caller:create
+    When the HTTPS "POST" request is sent
+    Then the response status code is 404
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response header "Content-Type" is "application/json"
+    And the response property "$.status" is 404
+    And the response property "$.code" is "VERIFIED_CALLER.REGISTRATION_NOT_FOUND"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | lookupProperty              | lookupValue     |
+      | callingParticipantAlternate | phoneNumber2    |
+      | registrationId              | registrationId1 |

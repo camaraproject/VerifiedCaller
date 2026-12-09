@@ -26,6 +26,7 @@ info:
 
     The API request parameters are populated as follows:
     * **callingParticipant**: the brand owner's registered phone number to be used to make the call.
+    * **callingParticipantAlternate**: alternate phone number associated with the callingParticipant. It may be used to uniquely identify the brand information registered by the brand owner when registrationId is not provided and the callingParticipant value alone is insufficient.
     * **calledParticipant**: To which phone number the call will be placed.
     * **strategy**: How the authenticity of the call shall be demonstrated to the calledParticipant.
       * *BRAND_DISPLAY* : A brand (a user-friendly text) is displayed to the calledParticipant on their device screen. This strategy is typically chosen when the Verified Caller API is used together with the Brand Registration API.
@@ -123,6 +124,15 @@ paths:
                   strategy: "BRAND_DISPLAY"
                   timeToLive: 45
                   registrationId: "d011cbff-cf79-4db3-a72b-8164aa894b37"
+              USING_REGISTERED_BRAND_DISPLAY_WITH_ALTERNATE_CALL_PARTICIPANT:
+                summary: A pre-registered brand is displayed.
+                description: callingParticipant and callingParticipantAlternate phone numbers are both provided to retrieve the brand registered to be displayed to the calledParticipant indicating that the authenticity of the callingParticipant has been verified.
+                value:
+                  callingParticipant: "+123456789"
+                  callingParticipantAlternate: "+1234567890"
+                  calledParticipant: "+123456792"
+                  strategy: "BRAND_DISPLAY"
+                  timeToLive: 45
               USING_DYNAMIC_BRAND_DISPLAY:
                 summary: A call specific brand is displayed
                 description: A brand provided in the Verified Caller API for the specific call is displayed to the calledParticipant to provide a more fine-tuned call context. It overwrites the pre-registered brand information.
@@ -168,7 +178,7 @@ paths:
         '403':
           $ref: '../common/CAMARA_common.yaml#/components/responses/PermissionDenied403'
         '404':
-          $ref: '../common/CAMARA_common.yaml#/components/responses/IdentifierNotFound404'
+          $ref: '#/components/responses/IdentifierNotFoundWithRegistrationNotFound404'
         '409':
           $ref: '../common/CAMARA_common.yaml#/components/responses/AlreadyExists409'
         '422':
@@ -238,6 +248,8 @@ components:
         - "calledParticipant"
       properties:
         callingParticipant:
+          $ref: '../common/CAMARA_common.yaml#/components/schemas/PhoneNumber'
+        callingParticipantAlternate:
           $ref: '../common/CAMARA_common.yaml#/components/schemas/PhoneNumber'
         calledParticipant:
           $ref: '../common/CAMARA_common.yaml#/components/schemas/PhoneNumber'
@@ -315,3 +327,33 @@ components:
           examples:
             GENERIC_422_SERVICE_NOT_APPLICABLE:
               $ref: '../common/CAMARA_common.yaml#/components/examples/GENERIC_422_SERVICE_NOT_APPLICABLE'
+
+    IdentifierNotFoundWithRegistrationNotFound404:
+      description: Not found
+      headers:
+        x-correlator:
+          $ref: '../common/CAMARA_common.yaml#/components/headers/x-correlator'
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../common/CAMARA_common.yaml#/components/schemas/ErrorInfo'
+              - type: object
+                properties:
+                  status:
+                    enum:
+                      - 404
+                  code:
+                    enum:
+                      - IDENTIFIER_NOT_FOUND
+                      - VERIFIED_CALLER.REGISTRATION_NOT_FOUND
+          examples:
+            GENERIC_404_IDENTIFIER_NOT_FOUND:
+              $ref: "../common/CAMARA_common.yaml#/components/examples/GENERIC_404_IDENTIFIER_NOT_FOUND"
+            VERIFIED_CALLER_404_REGISTRATION_NOT_FOUND:
+              summary: Registration not found
+              description: The service platform is not able to identify the registration
+              value:
+                status: 404
+                code: VERIFIED_CALLER.REGISTRATION_NOT_FOUND
+                message: 'The service platform is not able to identify the specified registration'
