@@ -304,7 +304,7 @@ Feature: CAMARA Verified Caller API, vwip - Operation: createPreAnnouncement
     And request property "$.strategy" is present and set to literal string value "BRAND_DISPLAY"
     And one of the scopes associated with the access token is verified-caller:create
     When the HTTPS "POST" request is sent
-    Then the response status code is 400
+    Then the response status code is 404
     And the response header "x-correlator" has same value as the request header "x-correlator"
     And the response header "Content-Type" is "application/json"
     And the response property "$.status" is 404
