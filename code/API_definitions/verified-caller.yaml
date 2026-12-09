@@ -350,10 +350,10 @@ components:
           examples:
             GENERIC_404_IDENTIFIER_NOT_FOUND:
               $ref: "../common/CAMARA_common.yaml#/components/examples/GENERIC_404_IDENTIFIER_NOT_FOUND"
-            BRAND_REGISTRATION_404_REGISTRATION_NOT_FOUND:
+            VERIFIED_CALLER_404_REGISTRATION_NOT_FOUND:
               summary: Registration not found
-              description: The service platform is not able to identify the registration using the registrationId parameter
+              description: The service platform is not able to identify the registration
               value:
                 status: 404
-                code: BRAND_REGISTRATION.REGISTRATION_NOT_FOUND
+                code: VERIFIED_CALLER.REGISTRATION_NOT_FOUND
                 message: 'The service platform is not able to identify the specified registration'
